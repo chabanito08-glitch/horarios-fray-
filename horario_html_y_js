@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horario Escolar - 3 Salones</title>
+<link rel="stylesheet" href="css_gorarios">
+
+  
+</head>
+<body>
+
+<div id="toolbar">
+  <span> Horario Escolar</span>
+  <button class="btn success" onclick="addSalon()">+ Agregar Salón</button>
+  <button class="btn" onclick="resetLayout()">↺ Reset posiciones</button>
+  <span style="opacity:0.6; font-size:11px;">Arrastra las ventanas para moverlas · Esquina inferior-derecha para redimensionar</span>
+</div>
+
+<div id="canvas"></div>
+
+<script>
+
+const horas = ['7:00','8:20','9:40','10:10','11:30','12:50','13:10'];
+const dias  = ['Hora','Lunes','Martes','Miércoles','Jueves','Viernes'];
+
+
+const salon1 = {
+  nombre: 'Salón 1',
+  filas: [
+    // 7:00
+    [
+      {mat:'T.SEL. QUI. II',    mae:'(Esmeralda R.)', color:'c-orange'},
+      {mat:'C. DE LA SAL. II',  mae:'(Andrea A.)',     color:'c-yellow'},
+      {mat:'C. DE LA SAL. II',  mae:'(Andrea A.)',     color:'c-yellow'},
+      {mat:'T.SEL. TEO. II',    mae:'CARLOS J.',       color:'c-green'},
+      {mat:'T.SEL. QUIM. II',   mae:'(Esmeralda R.)',  color:'c-orange'},
+    ],
+    // 8:20
+    [
+      {mat:'T.SEL. BIOL. II',   mae:'(América P.)',    color:'c-green'},
+      {mat:'CÁLCULO',           mae:'(Emmanuel C.)',   color:'c-yellow'},
+      {mat:'T.SEL. BIOL. II',   mae:'(América P.)',    color:'c-green'},
+      {mat:'PAG. WEB',          mae:'GRECIA M.',       color:'c-blue'},
+      {mat:'CÁLCULO',           mae:'(Emmanuel C.)',   color:'c-yellow'},
+    ],
+    // 9:40 RECESO
+    null,
+    // 10:10
+    [
+      {mat:'DISEÑO DIG.',       mae:'JAVIER E.',       color:'c-pink'},
+      {mat:'EDUC. FIS.',        mae:'EDWIN R.',        color:'c-white'},
+      {mat:'PAG. WEB',          mae:'GRECIA M.',       color:'c-blue'},
+      {mat:'T.SEL. DE MAT. II', mae:'DANIEL N.',       color:'c-orange'},
+      {mat:'T.SEL. DE MAT. II', mae:'DANIEL N.',       color:'c-orange'},
+    ],
+    // 11:30
+    [
+      {mat:'DISEÑO DIG.',       mae:'JAVIER E.',       color:'c-pink'},
+      {mat:'DISEÑO DIG.',       mae:'JAVIER E.',       color:'c-pink'},
+      {mat:'CONC. HIST. III',   mae:'YADIRA S.',       color:'c-yellow'},
+      {mat:'ORG. EST. Y PROC.', mae:'ESMERALDA R.',    color:'c-green'},
+      {mat:'CONC. HIST. III',   mae:'YADIRA S.',       color:'c-yellow'},
+    ],
+    // 12:50
+    [
+      null,null,null,null,null
+    ],
+    // 13:10
+    [
+      {mat:'T.SEL. DE MAT. II', mae:'DANIEL N.',       color:'c-orange'},
+      {mat:'INGLÉS',            mae:'VI',              color:'c-blue'},
+      {mat:'ORG. EST. Y PROC.', mae:'ESMERALDA R.',    color:'c-green'},
+      {mat:'INGLÉS',            mae:'VI',              color:'c-blue'},
+      {mat:'ORG. EST. Y PROC.', mae:'ESMERALDA R.',    color:'c-green'},
+    ],
+  ]
+};
+
+// Salon 2 
+const salon2 = {
+  nombre: 'Salón 2',
+  filas: [
+    [
+      {mat:'T.SEL. FIS. II',    mae:'(Emmanuel C.)',   color:'c-blue'},
+      {mat:'T.SEL. FIS. II',    mae:'(Emmanuel C.)',   color:'c-blue'},
+      {mat:'T.SEL. FIS. II',    mae:'(Emmanuel C.)',   color:'c-blue'},
+      {mat:'PAG. WEB',          mae:'GRECIA M.',       color:'c-blue'},
+      {mat:'DIBUJO II',         mae:'(Juan P.)',       color:'c-pink'},
+    ],
+    [
+      {mat:'T.SEL. FIS. II',    mae:'(Emmanuel C.)',   color:'c-blue'},
+      {mat:'PROB. Y EST. II',   mae:'(Ariel M.)',      color:'c-yellow'},
+      {mat:'SEL. BIOL. II',     mae:'(América P.)',    color:'c-green'},
+      {mat:'PAG. WEB',          mae:'GRECIA M.',       color:'c-blue'},
+      {mat:'CÁLCULO',           mae:'(Emmanuel C.)',   color:'c-yellow'},
+    ],
+    null,
+    [
+      {mat:'ADMINISTRACIÓN II', mae:'(Manuel C.)',     color:'c-orange'},
+      {mat:'EDUC. FIS.',        mae:'EDWIN R.',        color:'c-white'},
+      {mat:'CONTABILIDAD II',   mae:'(Ariel M.)',      color:'c-pink'},
+      {mat:'ADMINISTRACIÓN II', mae:'(Manuel C.)',     color:'c-orange'},
+      {mat:'CONTABILIDAD II',   mae:'(Ariel M.)',      color:'c-pink'},
+    ],
+    [
+      {mat:'ECONOMÍA II',       mae:'(Juan P.)',       color:'c-yellow'},
+      {mat:'ECONOMÍA II',       mae:'(Juan P.)',       color:'c-yellow'},
+      {mat:'ORG. EST. Y PROC.', mae:'ESMERALDA R.',    color:'c-green'},
+      {mat:'ORG. EST. Y PROC.', mae:'ESMERALDA R.',    color:'c-green'},
+      {mat:'CONC. HIST. III',   mae:'YADIRA S.',       color:'c-yellow'},
+    ],
+    [null,null,null,null,null],
+    [
+      {mat:'ADMINISTRACIÓN II', mae:'(Manuel C.)',     color:'c-orange'},
+      {mat:'INGLÉS',            mae:'VI',              color:'c-blue'},
+      {mat:'INGLÉS',            mae:'VI',              color:'c-blue'},
+      {mat:'INGLÉS',            mae:'VI',              color:'c-blue'},
+      {mat:'INGLÉS',            mae:'VI',              color:'c-blue'},
+    ],
+  ]
+};
+
+// Salon 3
+const salon3 = {
+  nombre: 'Salón 3',
+  filas: [
+    [
+      {mat:'CÁLCULO',           mae:'(Emmanuel C.)',   color:'c-yellow'},
+      {mat:'ADMINISTRACIÓN II', mae:'(Manuel C.)',     color:'c-orange'},
+      {mat:'ARIEL M.',          mae:'CONT. II',        color:'c-pink'},
+      {mat:'CÁLCULO',           mae:'(Emmanuel C.)',   color:'c-yellow'},
+      {mat:'CÁLCULO',           mae:'(Emmanuel C.)',   color:'c-yellow'},
+    ],
+    [
+      {mat:'ECONOMÍA II',       mae:'(Juan P.)',       color:'c-yellow'},
+      {mat:'CÁLCULO',           mae:'(Emmanuel C.)',   color:'c-yellow'},
+      {mat:'CONTABILIDAD II',   mae:'(Ariel M.)',      color:'c-pink'},
+      {mat:'ECONOMÍA II',       mae:'(Juan P.)',       color:'c-yellow'},
+      {mat:'CONTABILIDAD II',   mae:'(Ariel M.)',      color:'c-pink'},
+    ],
+    null,
+    [
+      {mat:'DISEÑO DIG.',       mae:'JAVIER E.',       color:'c-pink'},
+      {mat:'EDUC. FIS.',        mae:'EDWIN R.',        color:'c-white'},
+      {mat:'PAG. WEB',          mae:'GRECIA M.',       color:'c-blue'},
+      {mat:'T.SEL. DE MAT. II', mae:'DANIEL N.',       color:'c-orange'},
+      {mat:'T.SEL. DE MAT. II', mae:'DANIEL N.',       color:'c-orange'},
+    ],
+    [
+      {mat:'DISEÑO DIG.',       mae:'JAVIER E.',       color:'c-pink'},
+      {mat:'DISEÑO DIG.',       mae:'JAVIER E.',       color:'c-pink'},
+      {mat:'CONC. HIST. III',   mae:'YADIRA S.',       color:'c-yellow'},
+      {mat:'ORG. EST. Y PROC.', mae:'ESMERALDA R.',    color:'c-green'},
+      {mat:'CONC. HIST. III',   mae:'YADIRA S.',       color:'c-yellow'},
+    ],
+    [null,null,null,null,null],
+    [
+      {mat:'T.SEL. DE MAT. II', mae:'DANIEL N.',       color:'c-orange'},
+      {mat:'INGLÉS',            mae:'VI',              color:'c-blue'},
+      {mat:'ORG. EST. Y PROC.', mae:'ESMERALDA R.',    color:'c-green'},
+      {mat:'INGLÉS',            mae:'VI',              color:'c-blue'},
+      {mat:'ORG. EST. Y PROC.', mae:'ESMERALDA R.',    color:'c-green'},
+    ],
+  ]
+};
+
+const salones = [salon1, salon2, salon3];
+let windowCount = 0;
+
+// ─── CREAR SALÓN 
+function createWindow(salon, x, y) {
+  const id = 'win-' + (++windowCount);
+  const win = document.createElement('div');
+  win.className = 'schedule-window';
+  win.id = id;
+  win.style.left = x + 'px';
+  win.style.top  = y + 'px';
+  win.style.width  = '620px';
+  win.style.height = '420px';
+
+  // Header
+  const header = document.createElement('div');
+  header.className = 'window-header';
+  header.innerHTML = `<span>📋 ${salon.nombre}<span class="label-salon">(arrastra para mover)</span></span>
+    <button class="close-btn" onclick="document.getElementById('${id}').remove()">✕</button>`;
+  win.appendChild(header);
+
+  // Table container
+  const container = document.createElement('div');
+  container.className = 'table-container';
+
+  // Build table
+  const table = document.createElement('table');
+  // Header row
+  const thead = document.createElement('thead');
+  const trHead = document.createElement('tr');
+  dias.forEach(d => {
+    const th = document.createElement('th');
+    th.textContent = d;
+    if (d === 'Hora') th.style.width = '45px';
+    trHead.appendChild(th);
+  });
+  thead.appendChild(trHead);
+  table.appendChild(thead);
+
+  const rowClasses = ['r700','r820','receso','r1010','r1130','r1250','r1310'];
+  const tbody = document.createElement('tbody');
+  horas.forEach((hora, i) => {
+    const fila = salon.filas[i];
+    const tr = document.createElement('tr');
+    tr.className = rowClasses[i] || '';
+
+    // Hora clase 
+    const tdH = document.createElement('td');
+    tdH.className = 'hora';
+    tdH.textContent = hora;
+    tr.appendChild(tdH);
+
+    if (fila === null) {
+      // RECESO
+      const tdR = document.createElement('td');
+      tdR.className = 'receso';
+      tdR.colSpan = 5;
+      tdR.textContent = 'RECESO';
+      tr.appendChild(tdR);
+    } else {
+      fila.forEach(cell => {
+        const td = document.createElement('td');
+        if (cell) {
+          td.className = cell.color;
+          td.innerHTML = `<span class="materia">${cell.mat}</span><span class="maestro">${cell.mae}</span>`;
+        } else {
+          td.className = 'c-lgray';
+        }
+        tr.appendChild(td);
+      });
+    }
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  container.appendChild(table);   
+  win.appendChild(container);
+
+
+  const rh = document.createElement('div');
+  rh.className = 'resize-handle';
+  win.appendChild(rh);
+
+  document.getElementById('canvas').appendChild(win);
+
+  makeDraggable(win, header);
+  makeResizable(win, rh);
+}
+
+// ─── arastrar para mover
+function makeDraggable(el, handle) {
+  let ox, oy;
+  handle.addEventListener('mousedown', e => {
+    e.preventDefault();
+    ox = e.clientX - el.offsetLeft;
+    oy = e.clientY - el.offsetTop;
+    const move = ev => {
+      el.style.left = (ev.clientX - ox) + 'px';
+      el.style.top  = Math.max(55, ev.clientY - oy) + 'px';
+    };
+    const up = () => {
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+    };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  });
+}
+
+// ─── tamaño ajustable
+function makeResizable(el, handle) {
+  handle.addEventListener('mousedown', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    const startW = el.offsetWidth;
+    const startH = el.offsetHeight;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const move = ev => {
+      el.style.width  = Math.max(300, startW + ev.clientX - startX) + 'px';
+      el.style.height = Math.max(200, startH + ev.clientY - startY) + 'px';
+    };
+    const up = () => {
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+    };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  });
+}
+
+// ─── reset posiciones
+function resetLayout() {
+  document.getElementById('canvas').innerHTML = '';
+  windowCount = 0;
+  salones.forEach((s, i) => createWindow(s, 20 + i * 640, 20));
+}
+
+let extraCount = 3;
+function addSalon() {
+  extraCount++;
+  const newSalon = JSON.parse(JSON.stringify(salon1));
+  newSalon.nombre = 'Salón ' + extraCount;
+  createWindow(newSalon, 20 + Math.random() * 300, 60 + Math.random() * 200);
+}
+
+resetLayout();
+</script>
+</body>
+</html>
